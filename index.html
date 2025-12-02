@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Financeiro 2.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard Financeiro 2.0 com tema dark/light, KPIs inteligentes, filtros avançados, gráficos e exportação CSV." />
+
+  <!-- Tema padrão: Dark (será trocado via JS em theme.js) -->
+  <link id="themeStylesheet" rel="stylesheet" href="css/dashboard-dark.css" data-theme="dark" />
+
+  <!-- Fonte (opcional, estilo moderno) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="dashboard-root">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar__header">
+        <div class="sidebar__logo">
+          <span class="sidebar__logo-mark">DF</span>
+          <div class="sidebar__logo-text">
+            <span class="sidebar__logo-title">Dashboard</span>
+            <span class="sidebar__logo-subtitle">Financeiro 2.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <button class="sidebar__nav-item sidebar__nav-item--active" type="button">
+          <span class="sidebar__nav-icon" aria-hidden="true">📊</span>
+          <span class="sidebar__nav-label">Visão Geral</span>
+        </button>
+        <button class="sidebar__nav-item" type="button">
+          <span class="sidebar__nav-icon" aria-hidden="true">📅</span>
+          <span class="sidebar__nav-label">Período</span>
+        </button>
+        <button class="sidebar__nav-item" type="button">
+          <span class="sidebar__nav-icon" aria-hidden="true">📂</span>
+          <span class="sidebar__nav-label">Categorias</span>
+        </button>
+        <button class="sidebar__nav-item" type="button">
+          <span class="sidebar__nav-icon" aria-hidden="true">⚙️</span>
+          <span class="sidebar__nav-label">Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__user">
+          <div class="sidebar__user-avatar" aria-hidden="true">
+            <span>F</span>
+          </div>
+          <div class="sidebar__user-info">
+            <span class="sidebar__user-name">Finance Manager</span>
+            <span class="sidebar__user-role">Admin</span>
+          </div>
+        </div>
+
+        <button id="btnToggleTheme" class="sidebar__theme-toggle" type="button">
+          <span class="sidebar__theme-icon" aria-hidden="true">🌙</span>
+          <span class="sidebar__theme-label">Alternar tema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <div class="topbar__title-group">
+            <h1 class="topbar__title">Visão Geral Financeira</h1>
+            <p class="topbar__subtitle">Acompanhe receitas, despesas e saldo em tempo real.</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <!-- Filtros principais -->
+          <div class="topbar__filters">
+            <div class="topbar__filter-group">
+              <label for="filterStartDate" class="topbar__filter-label">Data inicial</label>
+              <input type="date" id="filterStartDate" class="topbar__filter-input" />
+            </div>
+
+            <div class="topbar__filter-group">
+              <label for="filterEndDate" class="topbar__filter-label">Data final</label>
+              <input type="date" id="filterEndDate" class="topbar__filter-input" />
+            </div>
+
+            <div class="topbar__filter-group">
+              <label for="filterCategory" class="topbar__filter-label">Categoria</label>
+              <select id="filterCategory" class="topbar__filter-select">
+                <option value="all">Todas</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Transporte">Transporte</option>
+              </select>
+            </div>
+
+            <div class="topbar__filter-group">
+              <label for="filterType" class="topbar__filter-label">Tipo</label>
+              <select id="filterType" class="topbar__filter-select">
+                <option value="all">Todos</option>
+                <option value="receita">Receita</option>
+                <option value="despesa">Despesa</option>
+              </select>
+            </div>
+
+            <div class="topbar__filter-group">
+              <label for="filterCurrency" class="topbar__filter-label">Moeda</label>
+              <select id="filterCurrency" class="topbar__filter-select">
+                <option value="BRL">BRL (R$)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="topbar__actions">
+            <button id="btnResetFilters" class="btn btn--ghost" type="button">
+              Limpar filtros
+            </button>
+            <button id="btnExportCsv" class="btn btn--primary" type="button">
+              Exportar CSV
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <main class="content">
+        <!-- KPIs -->
+        <section class="kpi-section" aria-label="Indicadores financeiros">
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Receita total</span>
+            </div>
+            <div class="kpi-card__value-row">
+              <span id="kpiRevenue" class="kpi-card__value">R$ 0,00</span>
+              <span id="kpiRevenueTrend" class="kpi-card__trend kpi-card__trend--up">+0%</span>
+            </div>
+            <p class="kpi-card__hint">Comparado ao período anterior</p>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Despesas totais</span>
+            </div>
+            <div class="kpi-card__value-row">
+              <span id="kpiExpenses" class="kpi-card__value">R$ 0,00</span>
+              <span id="kpiExpensesTrend" class="kpi-card__trend kpi-card__trend--down">0%</span>
+            </div>
+            <p class="kpi-card__hint">Inclui todas as categorias</p>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Saldo</span>
+            </div>
+            <div class="kpi-card__value-row">
+              <span id="kpiBalance" class="kpi-card__value">R$ 0,00</span>
+              <span id="kpiBalanceStatus" class="kpi-card__badge kpi-card__badge--neutral">Estável</span>
+            </div>
+            <p class="kpi-card__hint">Receitas - Despesas</p>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Ticket médio</span>
+            </div>
+            <div class="kpi-card__value-row">
+              <span id="kpiAverageTicket" class="kpi-card__value">R$ 0,00</span>
+            </div>
+            <p class="kpi-card__hint">Valor médio por transação</p>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__header">
+              <span class="kpi-card__label">Crescimento</span>
+            </div>
+            <div class="kpi-card__value-row">
+              <span id="kpiGrowth" class="kpi-card__value">0%</span>
+              <span id="kpiGrowthBadge" class="kpi-card__badge kpi-card__badge--neutral">Sem variação</span>
+            </div>
+            <p class="kpi-card__hint">Período atual vs anterior</p>
+          </div>
+        </section>
+
+        <!-- GRID PRINCIPAL: GRÁFICOS + TABELA -->
+        <section class="grid-section">
+          <!-- Linha: evolução diária/mensal -->
+          <article class="card chart-card">
+            <header class="card__header">
+              <div>
+                <h2 class="card__title">Evolução do saldo</h2>
+                <p class="card__subtitle">Visualize a evolução por dia ou mês.</p>
+              </div>
+              <div class="card__actions">
+                <select id="lineChartMode" class="card__select">
+                  <option value="daily">Diário</option>
+                  <option value="monthly">Mensal</option>
+                </select>
+              </div>
+            </header>
+            <div class="card__body">
+              <canvas id="lineChart" aria-label="Gráfico de linha de evolução financeira"></canvas>
+            </div>
+          </article>
+
+          <!-- Barra: receitas vs despesas -->
+          <article class="card chart-card">
+            <header class="card__header">
+              <div>
+                <h2 class="card__title">Receitas vs Despesas</h2>
+                <p class="card__subtitle">Comparação por período selecionado.</p>
+              </div>
+            </header>
+            <div class="card__body">
+              <canvas id="barChart" aria-label="Gráfico de barras de receitas vs despesas"></canvas>
+            </div>
+          </article>
+
+          <!-- Pizza: distribuição por categoria -->
+          <article class="card chart-card chart-card--full">
+            <header class="card__header">
+              <div>
+                <h2 class="card__title">Distribuição por categoria</h2>
+                <p class="card__subtitle">Veja onde estão concentrados seus gastos e receitas.</p>
+              </div>
+            </header>
+            <div class="card__body card__body--centered">
+              <canvas id="pieChart" aria-label="Gráfico de pizza por categoria"></canvas>
+            </div>
+          </article>
+
+          <!-- Tabela de transações -->
+          <article class="card table-card">
+            <header class="card__header">
+              <div>
+                <h2 class="card__title">Transações</h2>
+                <p class="card__subtitle">Lista de lançamentos com ordenação e status.</p>
+              </div>
+              <div class="card__actions">
+                <input
+                  type="text"
+                  id="transactionsSearch"
+                  class="card__search"
+                  placeholder="Buscar por descrição..."
+                  aria-label="Buscar transações por descrição"
+                />
+              </div>
+            </header>
+            <div class="card__body card__body--scrollable">
+              <table id="transactionsTable" class="table">
+                <thead>
+                  <tr>
+                    <th data-sort-key="id">ID</th>
+                    <th data-sort-key="descricao">Descrição</th>
+                    <th data-sort-key="categoria">Categoria</th>
+                    <th data-sort-key="tipo">Tipo</th>
+                    <th data-sort-key="data">Data</th>
+                    <th data-sort-key="valor">Valor</th>
+                    <th data-sort-key="moeda">Moeda</th>
+                    <th data-sort-key="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Linhas geradas dinamicamente por table.js -->
+                </tbody>
+              </table>
+            </div>
+            <footer class="card__footer">
+              <span id="transactionsCount" class="card__footer-text">0 transações encontradas</span>
+            </footer>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span class="footer__text">
+          Dashboard Financeiro 2.0 &middot; Dados fictícios para fins de demonstração.
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- DEPENDÊNCIAS JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Módulos JS do projeto -->
+  <script src="js/api.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
